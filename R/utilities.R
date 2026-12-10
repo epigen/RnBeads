@@ -692,7 +692,16 @@ rnb.regions2sites <- function(regions, sites) {
 ##
 ## @author Yassen Assenov
 rnb.get.sentrix.data <- function(dframe) {
+	## Expected slide layout (rows, columns) for known platforms; NULL if unknown
+	grid <- NULL
 	if (inherits(dframe, "RnBeadSet")) {
+		if (!is.null(dframe@target)) {
+			grid <- switch(dframe@target,
+			"probes450" = c(6L, 2L),
+			"probesEPIC" = ,
+			"probesEPICv2" = c(8L, 1L),
+			NULL)
+		}
 		dframe <- pheno(dframe)
 	}
 	if (all(c("Sentrix_ID", "Sentrix_Position") %in% colnames(dframe))) {
@@ -708,15 +717,35 @@ rnb.get.sentrix.data <- function(dframe) {
 			sentrix.pos <- sapply(barcodes, '[', 2L)
 		}
 	}
-	if (exists("sentrix.ids", inherits = FALSE)) {
-		positions <- paste0("R0", 1:6, "C0", rep(1:2, each = 6))
-		if ((!(any(c(is.na(sentrix.ids), is.na(sentrix.pos)))) || any(sentrix.ids == "")) &&
-			all(sentrix.pos %in% positions)) {
-			return(data.frame("Slide" = sentrix.ids, "Position" = factor(sentrix.pos, levels = positions),
-					stringsAsFactors = TRUE, check.names = FALSE))
-		}
+	if (!exists("sentrix.ids", inherits = FALSE) || length(sentrix.pos) == 0) {
+		return(NULL)
 	}
-	return(NULL)
+	if (any(is.na(sentrix.ids)) || any(is.na(sentrix.pos)) || any(sentrix.ids == "")) {
+		return(NULL)
+	}
+	sentrix.pos <- toupper(trimws(sentrix.pos))
+	if (!all(grepl("^R[0-9]{2}C[0-9]{2}$", sentrix.pos))) {
+		return(NULL)
+	}
+	rows.seen <- as.integer(substr(sentrix.pos, 2L, 3L))
+	cols.seen <- as.integer(substr(sentrix.pos, 5L, 6L))
+	## Use the platform layout only if all observed positions fit in it; otherwise derive it from the data
+	if (!is.null(grid) && all(rows.seen <= grid[1]) && all(cols.seen <= grid[2])) {
+		n.rows <- grid[1]
+		n.cols <- grid[2]
+	} else {
+		n.rows <- max(rows.seen)
+		n.cols <- max(cols.seen)
+	}
+	positions <- sprintf("R%02dC%02d",
+		rep(seq_len(n.rows), times = n.cols),
+		rep(seq_len(n.cols), each = n.rows)
+	)
+	data.frame(
+		"Slide" = sentrix.ids,
+		"Position" = factor(sentrix.pos, levels = positions),
+		stringsAsFactors = TRUE, check.names = FALSE
+	)
 }
 
 ########################################################################################################################
