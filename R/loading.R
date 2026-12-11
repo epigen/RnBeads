@@ -445,7 +445,11 @@ rnb.section.import<-function(report, object, data.source, data.type=rnb.getOptio
 		num.probes,
 		if(pvals.present) "present" else "absent",
 		if(bead.counts.present) "present" else "absent",
-		if(inherits(object, "RnBeadSet")){if(class(object)=="MethyLumiSet") "present" else "absent"} else NULL)
+		if(inherits(object, "RnBeadSet")){
+			qcd <- qc(object)
+			if (!is.null(qcd) && any(vapply(qcd, function(x)
+			any(!is.na(x)), logical(1)))) "present" else "absent"
+			} else NULL)
 	table.df<-data.frame(Descr=as.character(descr), Vals=as.character(vals))
 	colnames(table.df)<-NULL
 	rnb.add.table(report, table.df, row.names=FALSE, first.col.header=TRUE)
