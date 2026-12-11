@@ -1797,7 +1797,7 @@ rnb.detect.infinium.platform <- function(idat.fnames){
   if(platform=="auto"){
     
   	inf27k.idats.present <- any(grepl("_[ABCDEFGHIJKL]_", idat.fnames))
-  	inf450kEPIC.idats.present <- any(grepl("_R0[1-6]C0[1-2]_", idat.fnames))
+  	inf450kEPIC.idats.present <- any(grepl("_R[0-9]{2}C[0-9]{2}_", idat.fnames))
   
   	if (inf27k.idats.present) {
   		if (inf450kEPIC.idats.present) {

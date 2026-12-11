@@ -13,8 +13,8 @@ Authors@R: c(
     role = c("aut")),
     person("Fabian", "Mueller", email = "team@rnbeads.org",
     role = c("aut", "cre")))
-Date: 2026-11-13
-Version: 2.31.4
+Date: 2026-12-11
+Version: 2.31.5
 Suggests:
     Category,
     GOstats,
